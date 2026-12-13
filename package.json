@@ -1,0 +1,17 @@
+{
+  "name": "rindev-bakong-worker-2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RINDEV Bakong transaction verification background worker 2",
+  "main": "src/worker.js",
+  "scripts": {
+    "start": "node src/worker.js",
+    "check": "node --check src/worker.js && node --check src/bakong.js && node --check src/db.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bullmq": "^5.58.5",
+    "ioredis": "^5.6.1",
+    "pg": "^8.16.3"
+  }
+}
