@@ -1,15 +1,17 @@
 {
   "name": "rindev-bakong-worker-2",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "RINDEV Bakong verification HTTP worker service",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/bakong.js"
+    "check": "node --check src/server.js && node --check src/bakong.js && node --check src/secrets.js"
   },
   "engines": { "node": ">=20" },
   "dependencies": {
+    "@fastify/helmet": "^13.0.1",
+    "@fastify/rate-limit": "^10.2.1",
     "dotenv": "^16.4.7",
     "fastify": "^5.3.3",
     "pg": "^8.16.3"
