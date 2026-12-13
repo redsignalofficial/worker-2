@@ -1,38 +1,16 @@
-# RINDEV Bakong Background Worker 2
+# RINDEV Bakong Worker (Web Service)
 
-Node.js + BullMQ worker for processing RINDEV Bakong transaction-check jobs.
+This worker runs as a Render Web Service (not a Background Worker). The RINDEV Master Backend calls it over authenticated HTTPS.
 
-## Features
-- BullMQ queue consumer; no public HTTP port.
-- Configurable Bakong endpoint, bearer token, timeout, and retry-aware HTTP errors.
-- Shared BullMQ queue rate limiter with Worker 1 when both use the same Redis queue.
-- Optional PostgreSQL persistence.
-- Graceful SIGTERM/SIGINT shutdown.
-- Environment-based configuration; no credentials committed.
+## Endpoints
+- GET /health — checks PostgreSQL.
+- POST /internal/verify — internal endpoint; requires x-rindev-worker-secret.
 
-## Job contract
-The Master API enqueues jobs to `rindev-transactions` (or `QUEUE_NAME`). Example payload:
-```json
-{ "md5": "transaction-md5", "type": "verify_khqr" }
-```
-Allowed types: `verify_khqr`, `check_status`. Both currently call `BAKONG_VERIFY_PATH`; configure and verify a distinct official status-check endpoint before using a separate status API.
+## Environment
+Set DATABASE_URL (Neon pooled URL), PGSSL=true, INTERNAL_WORKER_SECRET (same value as Master), BAKONG_API_URL, BAKONG_API_TOKEN, BAKONG_VERIFY_PATH, and WORKER_ID. Never commit real credentials.
 
-Use a deterministic BullMQ `jobId` from the Master API for idempotent enqueueing.
+## Render
+Create a Web Service from this repository, branch main, build command npm install, start command npm start, health check /health.
 
-## Render deployment
-Create a Background Worker service from this repository:
-- Service name: `rindev-worker-2`
-- Environment: `WORKER_ID=worker-2`
-
-Use the same `REDIS_URL`, `QUEUE_NAME`, `BAKONG_RATE_LIMIT_MAX`, and `BAKONG_RATE_LIMIT_DURATION_MS` as Worker 1.
-
-Build command: `npm ci`
-Start command: `npm start`
-
-Required environment variables: `REDIS_URL`, `BAKONG_API_URL`, `BAKONG_API_TOKEN`. See `.env.example`.
-
-## Production notes
-- Confirm the exact Bakong endpoint, request payload, authentication method, and permitted request quota with Bakong before production use.
-- This worker is not the public API. A separate Master API must authenticate customers, validate requests, enqueue jobs, and expose results/webhooks.
-- Configure PostgreSQL for durable transaction records in production.
-- Never commit real API tokens, database URLs, or Redis credentials.
+## Notes
+The worker writes the raw Bakong verification response and request metadata to rindev.bakong_logs. It intentionally does not set transactions.status to paid; integrate and validate Bakong's official success response semantics before doing so. Render Free services may sleep, and Master should retry safely.
