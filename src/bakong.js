@@ -1,7 +1,7 @@
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 function normalizeBaseUrl(value) {
-  return String(value || "").replace(/\\/+$/, "");
+  return String(value || "").replace(/\/+$/, "");
 }
 
 async function verifyTransaction({ md5 }) {
@@ -41,6 +41,7 @@ async function verifyTransaction({ md5 }) {
       const error = new Error(`Bakong HTTP ${response.status}`);
       error.statusCode = response.status;
       error.response = body;
+      // Retry transient server errors and rate limits; do not retry ordinary client errors.
       error.retryable = response.status === 408 || response.status === 429 || response.status >= 500;
       throw error;
     }
