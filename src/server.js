@@ -14,7 +14,7 @@ for (const key of required) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.PGSSL === "false" ? false : { rejectUnauthorized: false },
+  ssl: process.env.PGSSL === "false" ? false : { rejectUnauthorized: true },
   max: Number(process.env.PG_POOL_MAX || 3),
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000
