@@ -2,8 +2,9 @@ require("dotenv").config();
 const Fastify=require("fastify");
 const {Pool}=require("pg");
 const {verifyTransaction}=require("./bakong");
+const {loadBakongToken}=require("./secrets");
 
-const required=["DATABASE_URL","INTERNAL_WORKER_SECRET","BAKONG_API_URL","BAKONG_API_TOKEN"];
+const required=["DATABASE_URL","INTERNAL_WORKER_SECRET","BAKONG_API_URL","SECRETS_ENCRYPTION_KEY"];
 for(const key of required) if(!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
 
 const pool=new Pool({
@@ -54,6 +55,7 @@ app.post("/internal/verify",async(request,reply)=>{
 
 async function start(){
   await pool.query("SELECT 1");
+  process.env.BAKONG_API_TOKEN = await loadBakongToken(pool);
   await app.listen({port:Number(process.env.PORT||10000),host:process.env.HOST||"0.0.0.0"});
 }
 async function shutdown(signal){
